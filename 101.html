@@ -1,0 +1,120 @@
+<!-- ... existing code ... -->
+        // 立刻測試噴出 12 個大小不一的笑臉讓你看效果
+        spawnFaceFountain(12);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // 防止點擊工具區按鈕時誤觸背景連擊
+// ... existing code ... -->
+    // 6. 從台北 101 尖塔頂端噴出大量「大小不一的笑臉人頭」（含層次景深、微幅錯開噴發與物理翻滾）
+    function spawnSingleFace(originX, originY) {
+      const img = document.createElement("img");
+      img.src = activeFaceImageUrl;
+      img.className = "face-particle object-cover";
+
+      // 豐富的大小分層比例：迷你 (25-40px)、中型 (50-75px)、大型 (85-120px)、偶爾出現超巨大 (130-160px)
+      const roll = Math.random();
+      let size;
+      let zLayer;
+      let gravity;
+      let speedFactor;
+      let decay;
+
+      if (roll < 0.35) {
+        // 迷你人頭（遠景感）
+        size = 25 + Math.random() * 15;
+        zLayer = 44;
+        gravity = 0.24 + Math.random() * 0.08;
+        speedFactor = 0.92;
+        decay = 0.0075 + Math.random() * 0.003;
+      } else if (roll < 0.72) {
+        // 中型人頭（中景）
+        size = 50 + Math.random() * 25;
+        zLayer = 48;
+        gravity = 0.30 + Math.random() * 0.09;
+        speedFactor = 1.05;
+        decay = 0.0068 + Math.random() * 0.003;
+      } else if (roll < 0.92) {
+        // 大型人頭（近景）
+        size = 85 + Math.random() * 35;
+        zLayer = 54;
+        gravity = 0.35 + Math.random() * 0.08;
+        speedFactor = 1.12;
+        decay = 0.006 + Math.random() * 0.0025;
+      } else {
+        // 超巨大人頭（特寫衝擊感）
+        size = 130 + Math.random() * 30;
+        zLayer = 58;
+        gravity = 0.38 + Math.random() * 0.06;
+        speedFactor = 1.0;
+        decay = 0.0055 + Math.random() * 0.002;
+      }
+
+      img.style.width = `${size}px`;
+      img.style.height = `${size}px`;
+      img.style.zIndex = `${zLayer}`;
+      img.style.left = "0px";
+      img.style.top = "0px";
+      img.onerror = () => {
+        img.src = DEFAULT_SMILE_SVG;
+      };
+      document.body.appendChild(img);
+
+      // 火山／噴泉式寬幅扇形噴發角度與初速度
+      const spreadAngle = (Math.random() - 0.5) * 1.65;
+      const launchSpeed = (Math.random() * 8 + 10.5) * speedFactor;
+
+      particles.push({
+        el: img,
+        x: originX - size / 2,
+        y: originY - size / 2,
+        vx: Math.sin(spreadAngle) * launchSpeed * 1.18,
+        vy: -Math.cos(spreadAngle) * launchSpeed - (2.2 + Math.random() * 2.8),
+        gravity,
+        rot: (Math.random() - 0.5) * 45,
+        vRot: (Math.random() - 0.5) * 20,
+        scale: 0.75 + Math.random() * 0.45,
+        life: 1,
+        decay
+      });
+      startAnimationLoop();
+    }
+
+    function spawnFaceFountain(amount = 16) {
+      const rect = spireOrigin.getBoundingClientRect();
+      const originX = rect.left + rect.width / 2;
+      const originY = rect.top + rect.height / 2;
+
+      // 稍微錯開每個笑臉的誕生時間（0 ~ 220ms），形成連續爆發的火山噴泉效果
+      for (let i = 0; i < amount; i++) {
+        const delay = i < 6 ? 0 : Math.random() * 220;
+        if (delay === 0) {
+          spawnSingleFace(originX, originY);
+        } else {
+          setTimeout(() => spawnSingleFace(originX, originY), delay);
+        }
+      }
+    }
+
+    // 7. 物理動畫主迴圈（requestAnimationFrame）
+// ... existing code ... -->
+    // 10. 畫面點擊總處理器（支援滑鼠與手機觸控）
+    function handleScreenTap(clientX, clientY) {
+      combo += 1;
+      triggerThrob();
+      spawnClickEffect(clientX, clientY);
+      updateComboUI();
+
+      // 達到連擊門檻後，每次點擊都從 101 頂端狂噴 12~25 個大小不一的笑臉人頭並彈出 HAPPY NEW YEAR
+      if (combo >= COMBO_THRESHOLD) {
+        const burstCount = Math.min(25, 12 + Math.floor((combo - COMBO_THRESHOLD) * 1.5));
+        spawnFaceFountain(burstCount);
+        showHnyBanner();
+      } else if (combo >= 2) {
+        // 連擊暖身期也先噴出幾顆小驚喜
+        spawnFaceFountain(3);
+      }
+
+      // 重設計時器：一段時間沒點擊則歸零
+// ... existing code ... -->
